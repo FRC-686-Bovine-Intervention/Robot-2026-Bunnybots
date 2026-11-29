@@ -8,8 +8,8 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.CoastOut;
-import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
+import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.StaticBrake;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -58,7 +58,8 @@ public class ModuleIOKraken implements ModuleIO {
 	private final StaticBrake driveStaticBrakeRequest = new StaticBrake();
 
 	private final VoltageOut azimuthVolts = new VoltageOut(0);
-	private final MotionMagicVoltage azimuthPosition = new MotionMagicVoltage(0);
+	// private final MotionMagicVoltage azimuthPosition = new MotionMagicVoltage(0);
+	private final PositionVoltage azimuthPosition = new PositionVoltage(0);
 	private final NeutralOut azimuthNeutralOutRequest = new NeutralOut();
 	private final CoastOut azimuthCoastOutRequest = new CoastOut();
 	private final StaticBrake azimuthStaticBrakeRequest = new StaticBrake();
@@ -81,8 +82,10 @@ public class ModuleIOKraken implements ModuleIO {
 			.withSupplyCurrentLimitEnable(true)
 		;
 
+
+
 		this.azimuthConfig.MotorOutput
-			.withInverted(InvertedValue.Clockwise_Positive)
+			.withInverted(InvertedValue.CounterClockwise_Positive)
 			.withNeutralMode(NeutralModeValue.Brake)
 		;
 
@@ -95,13 +98,17 @@ public class ModuleIOKraken implements ModuleIO {
 			.withRotorToSensorRatio(DriveConstants.azimuthMotorToCarriageRatio.then(DriveConstants.azimuthEncoderToCarriageRatio.inverse()).reductionUnsigned())
 			.withSensorToMechanismRatio(DriveConstants.azimuthEncoderToCarriageRatio.reductionUnsigned())
 		;
+		this.azimuthConfig.ClosedLoopGeneral
+			.withContinuousWrap(true)
+		;
 
-		this.azimuthEncoder.getConfigurator().refresh(this.encoderConfig.MagnetSensor);
+		// this.azimuthEncoder.getConfigurator().refresh(this.encoderConfig.MagnetSensor);
 
 		this.encoderConfig.MagnetSensor
 			.withSensorDirection(SensorDirectionValue.CounterClockwise_Positive)
 			.withMagnetOffset(config.encoderZeroOffset)
 		;
+
 
 		this.driveMotorStatusSignalCache = EncodedMotorStatusSignalCache.from(this.driveMotor);
 		this.azimuthMotorStatusSignalCache = EncodedMotorStatusSignalCache.from(this.azimuthMotor);
@@ -114,6 +121,15 @@ public class ModuleIOKraken implements ModuleIO {
 			this.driveMotorStatusSignalCache.motor().supplyCurrent(),
 			this.driveMotorStatusSignalCache.motor().torqueCurrent(),
 			this.driveMotorStatusSignalCache.motor().deviceTemperature(),
+			this.driveMotorStatusSignalCache.encoder().position(),
+			this.driveMotorStatusSignalCache.encoder().velocity(),
+			this.driveMotorStatusSignalCache.motor().appliedVoltage(),
+			this.driveMotorStatusSignalCache.motor().statorCurrent(),
+			this.driveMotorStatusSignalCache.motor().supplyCurrent(),
+			this.driveMotorStatusSignalCache.motor().torqueCurrent(),
+			this.driveMotorStatusSignalCache.motor().deviceTemperature(),
+			this.azimuthEncoderStatusSignalCache.position(),
+			this.azimuthEncoderStatusSignalCache.velocity(),
 		};
 		this.driveMotorConnectedSignals = new BaseStatusSignal[] {
 			this.driveMotorStatusSignalCache.encoder().position(),
@@ -147,6 +163,8 @@ public class ModuleIOKraken implements ModuleIO {
 		BaseStatusSignal.setUpdateFrequencyForAll(DriveConstants.odometryLoopFrequency, this.driveMotorStatusSignalCache.encoder().position());
 		BaseStatusSignal.setUpdateFrequencyForAll(DriveConstants.odometryLoopFrequency, this.azimuthEncoderStatusSignalCache.position());
 		this.driveMotor.optimizeBusUtilization();
+		this.azimuthMotor.optimizeBusUtilization();
+		this.azimuthEncoder.optimizeBusUtilization();
 
 		this.drivePositionBuffer = OdometryThread.getInstance().registerPhoenixDoubleSignal(this.driveMotorStatusSignalCache.encoder().position(), Units::rotationsToRadians);
 		this.azimuthPositionBuffer = OdometryThread.getInstance().registerPhoenixDoubleSignal(this.azimuthEncoderStatusSignalCache.position(), Units::rotationsToRadians);
@@ -199,12 +217,12 @@ public class ModuleIOKraken implements ModuleIO {
 
 	@Override
 	public void stopDrive(Optional<NeutralMode> neutralMode) {
-		this.driveMotor.setControl(NeutralMode.selectControlRequest(neutralMode, azimuthNeutralOutRequest, azimuthCoastOutRequest, azimuthStaticBrakeRequest));
+		this.driveMotor.setControl(NeutralMode.selectControlRequest(neutralMode, this.driveNeutralOutRequest, this.driveCoastOutRequest, this.driveStaticBrakeRequest));
 	}
 
 	@Override
 	public void stopAzimuth(Optional<NeutralMode> neutralMode) {
-		this.azimuthMotor.setControl(NeutralMode.selectControlRequest(neutralMode, azimuthNeutralOutRequest, azimuthCoastOutRequest, azimuthStaticBrakeRequest));
+		this.azimuthMotor.setControl(NeutralMode.selectControlRequest(neutralMode, this.azimuthNeutralOutRequest, this.azimuthCoastOutRequest, this.azimuthStaticBrakeRequest));
 	}
 
 	@Override
