@@ -335,6 +335,20 @@
      "val":-1.5707963267948966
     }
    },
+   "OvenStartToScoreMidpoint":{
+    "x":{
+     "exp":"0.5 * (OvenKitchenLineStartingPose.x - OvenScoringPose.x) + OvenScoringPose.x",
+     "val":1.4239875
+    },
+    "y":{
+     "exp":"OvenScoringPose.y + 12 in",
+     "val":3.4710624
+    },
+    "heading":{
+     "exp":"225 deg",
+     "val":3.9269908169872414
+    }
+   },
    "ShelfScoringLeavePose":{
     "x":{
      "exp":"OuterKitchenExtensionLength + TapeWidth + CenterToBumper",
