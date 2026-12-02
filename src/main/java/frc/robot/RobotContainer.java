@@ -36,6 +36,7 @@ import frc.robot.auto.AutoManager;
 import frc.robot.auto.AutoSelector;
 import frc.robot.constants.FieldConstants;
 import frc.robot.constants.RobotConstants;
+import frc.robot.subsystems.box.Box;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.subsystems.drive.commands.WheelRadiusCalibration;
@@ -62,6 +63,7 @@ import frc.util.robotStructure.Mechanism3d;
 public class RobotContainer {
 	// Subsystems
 	public final Drive drive;
+	public final Box box;
 
 	// Vision
 	public final ApriltagVision apriltagVision;
@@ -492,6 +494,9 @@ public class RobotContainer {
 		// this.rightBroadCamera.setDefaultCommand(this.rightBroadCamera.setPipelineIndex(0));
 		// this.backBroadCamera.setDefaultCommand(this.backBroadCamera.setPipelineIndex(0));
 		// this.intakeCamera.setDefaultCommand(this.intakeCamera.setPipelineIndex(0));
+
+		this.box.setDefaultCommand(box.idle());
+		this.driveController.leftBumper().whileTrue(box.eject());
 
 		// Bind automations
 		// this.automationsLoop.bind(new BumpMitigation(this.drive));
