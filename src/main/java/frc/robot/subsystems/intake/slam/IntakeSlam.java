@@ -13,7 +13,6 @@ import frc.robot.BatteryLogger;
 import frc.robot.RobotType;
 import frc.robot.RobotType.Mode;
 import frc.robot.constants.RobotConstants;
-import frc.robot.subsystems.ExtensionSystem;
 import frc.util.FFGains;
 import frc.util.LoggedTracer;
 import frc.util.NeutralMode;
@@ -241,12 +240,12 @@ public class IntakeSlam extends SubsystemBase{
 		};
 	}
 
-	public Command deploy(ExtensionSystem extension) {
+	public Command deploy() {
 		final var slam = this;
 		return new Command() {
 			{
 				this.setName("Deploy");
-				this.addRequirements(slam, extension);
+				this.addRequirements(slam);
 			}
 
 			@Override
