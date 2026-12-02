@@ -52,7 +52,7 @@ public class Module {
 	private static final LoggedTunable<PIDGains> azimuthPIDGains = LoggedTunable.from(
 		"Subsystems/Drive/Module/Azimuth/PID",
 		new PIDGains(
-			5.0,
+			150.0,
 			0.0,
 			0.0
 		)

@@ -30,6 +30,7 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.auto.AutoManager;
@@ -42,7 +43,7 @@ import frc.robot.subsystems.drive.commands.WheelRadiusCalibration;
 import frc.robot.subsystems.drive.gyro.GyroIO;
 import frc.robot.subsystems.drive.gyro.GyroIOPigeon2;
 import frc.robot.subsystems.drive.modules.ModuleIO;
-import frc.robot.subsystems.drive.modules.ModuleIOFalcon550;
+import frc.robot.subsystems.drive.modules.ModuleIOKraken;
 import frc.robot.subsystems.drive.modules.ModuleIOSim;
 import frc.robot.subsystems.drive.odometry.OdometryTimestampIO;
 import frc.robot.subsystems.drive.odometry.OdometryTimestampIOOdometryThread;
@@ -97,7 +98,7 @@ public class RobotContainer {
 					new OdometryTimestampIOOdometryThread(),
 					new GyroIOPigeon2(),
 					Arrays.stream(DriveConstants.moduleConstants)
-						.map(ModuleIOFalcon550::new)
+						.map(ModuleIOKraken::new)
 						.toArray(ModuleIO[]::new)
 				);
 			}
@@ -487,6 +488,8 @@ public class RobotContainer {
 			}
 		};
 
+		this.drive.translationSubsystem.setDefaultCommand(driveTranslationCommand);
+		this.drive.rotationalSubsystem.setDefaultCommand(driveRotateCommand);
 		// this.hubZoomCamera.setDefaultCommand(this.hubZoomCamera.setPipelineIndex(0));
 		// this.leftBroadCamera.setDefaultCommand(this.leftBroadCamera.setPipelineIndex(0));
 		// this.rightBroadCamera.setDefaultCommand(this.rightBroadCamera.setPipelineIndex(0));
@@ -517,5 +520,17 @@ public class RobotContainer {
 		final var intakeForceHopperAgitateSupplier = this.driveController.povUp();
 		final var tankEdge = new EdgeDetector(false);
 		final var tankSupplier = this.driveController.leftBumper();
+
+		final var flickStickTrigger = new EdgeDetector(false);
+
+		CommandScheduler.getInstance().getDefaultButtonLoop().bind(() -> {
+			flickStickTrigger.update(flickJoystick.magnitude() > 0.0);
+			if (
+				flickStickTrigger.risingEdge()
+				&& !driveFlickStick.isScheduled()
+			) {
+				CommandScheduler.getInstance().schedule(driveFlickStick);
+			}
+		});
 	}
 }
