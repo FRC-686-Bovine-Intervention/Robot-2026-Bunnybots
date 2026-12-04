@@ -14,6 +14,10 @@ public class MathExtraUtil {
 		return value >= min && value <= max;
 	}
 
+	public static double clamp(double value, double min, double max) {
+		return Math.max(min, Math.min(max, value));
+	}
+
 	public static double dotProduct(double[] a, double[] b) {
 		double output = 0;
 		for (int i = 0; i < a.length; i++) {
