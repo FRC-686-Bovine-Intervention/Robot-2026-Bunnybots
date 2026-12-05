@@ -47,6 +47,14 @@ import frc.robot.subsystems.drive.modules.ModuleIOSim;
 import frc.robot.subsystems.drive.odometry.OdometryTimestampIO;
 import frc.robot.subsystems.drive.odometry.OdometryTimestampIOOdometryThread;
 import frc.robot.subsystems.drive.odometry.OdometryTimestampIOSim;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.rollers.IntakeRollers;
+import frc.robot.subsystems.intake.rollers.IntakeRollersIO;
+import frc.robot.subsystems.intake.rollers.IntakeRollersIOTalonFX;
+import frc.robot.subsystems.intake.slam.IntakeSlam;
+import frc.robot.subsystems.intake.slam.IntakeSlamIO;
+import frc.robot.subsystems.intake.slam.IntakeSlamIOSim;
+import frc.robot.subsystems.intake.slam.IntakeSlamIOTalonFX;
 import frc.robot.subsystems.vision.apriltag.ApriltagVision;
 import frc.robot.subsystems.vision.object.ObjectVision;
 import frc.util.EdgeDetector;
@@ -62,6 +70,7 @@ import frc.util.robotStructure.Mechanism3d;
 public class RobotContainer {
 	// Subsystems
 	public final Drive drive;
+	public final Intake intake;
 
 	// Vision
 	public final ApriltagVision apriltagVision;
@@ -100,6 +109,10 @@ public class RobotContainer {
 						.map(ModuleIOFalcon550::new)
 						.toArray(ModuleIO[]::new)
 				);
+				this.intake = new Intake(
+					new IntakeRollers(new IntakeRollersIOTalonFX()), 
+					new IntakeSlam(new IntakeSlamIOTalonFX())
+				);
 			}
 			case SIM -> {
 				this.drive = new Drive(
@@ -108,6 +121,10 @@ public class RobotContainer {
 					Arrays.stream(DriveConstants.moduleConstants)
 						.map(ModuleIOSim::new)
 						.toArray(ModuleIO[]::new)
+				);
+				this.intake = new Intake(
+					new IntakeRollers(new IntakeRollersIOTalonFX()), 
+					new IntakeSlam(new IntakeSlamIOSim())
 				);
 			}
 			default -> {
@@ -118,6 +135,10 @@ public class RobotContainer {
 					new ModuleIO(){},
 					new ModuleIO(){},
 					new ModuleIO(){}
+				);
+				this.intake = new Intake(
+					new IntakeRollers(null), 
+					new IntakeSlam(null)
 				);
 			}
 		}
@@ -486,6 +507,9 @@ public class RobotContainer {
 				drive.rotationalSubsystem.stop();
 			}
 		};
+
+		this.driveController.y().onTrue(intake.retract());
+		this.driveController.a().whileTrue(intake.intake());
 
 		// this.hubZoomCamera.setDefaultCommand(this.hubZoomCamera.setPipelineIndex(0));
 		// this.leftBroadCamera.setDefaultCommand(this.leftBroadCamera.setPipelineIndex(0));
