@@ -371,7 +371,7 @@ public class RobotContainer {
 				double robotY;
 
 				if (Math.hypot(driveX, driveY) > linearThreshold.get().in(MetersPerSecond)) {
-					var rawTargetHeadingRads = Math.atan2(fieldY, fieldX);
+					var rawTargetHeadingRads = Math.atan2(fieldY, fieldX) + Math.PI;
 					var offsetRads = 0.0;
 					if (rotateAxis.getAsDouble() >= offsetThreshold.getAsDouble()) {
 						offsetRads = +offsetAngle.get().in(Radians);
