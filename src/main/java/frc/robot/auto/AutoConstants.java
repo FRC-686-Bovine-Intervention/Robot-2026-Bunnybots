@@ -50,4 +50,16 @@ public final class AutoConstants {
 			this.alias = alias;
 		}
 	}
+
+	public enum TaxiLocation {
+		OVEN_TAXI("OvenTaxi"),
+		CENTER_TAXI("CenterTaxi"),
+		UPPER_TAXI("UpperTaxi");
+
+		public final String alias;
+
+		TaxiLocation(String alias) {
+			this.alias = alias;
+		}
+	}
 }
