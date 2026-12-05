@@ -6,6 +6,7 @@ public interface BoxSensorsIO {
 	@AutoLog
 	public static class BoxSensorsIOInputs {
 		boolean ejectSensor = false;
+		boolean stageSensor = false;
 	}
 
 	public default void updateInputs(BoxSensorsIOInputs inputs) {}
