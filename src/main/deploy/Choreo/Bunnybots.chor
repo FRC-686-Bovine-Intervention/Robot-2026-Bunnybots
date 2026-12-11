@@ -307,6 +307,20 @@
      "val":3.141592653589793
     }
    },
+   "OvenLeaveAway":{
+    "x":{
+     "exp":"20 ft",
+     "val":6.096
+    },
+    "y":{
+     "exp":"CenterToBumper",
+     "val":0.473075
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
    "OvenScoringLeavePose":{
     "x":{
      "exp":"InnerKitchenLineToWall + TapeWidth + CenterToBumper",
@@ -431,6 +445,20 @@
     "heading":{
      "exp":"90 deg",
      "val":1.5707963267948966
+    }
+   },
+   "UpperCenterLeavePoseAlt":{
+    "x":{
+     "exp":"OuterKitchenExtensionLength + CenterToBumper",
+     "val":3.648075
+    },
+    "y":{
+     "exp":"FieldWidth - CenterToBumper",
+     "val":7.756525
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
     }
    },
    "UpperKitchenLineStartingPose":{

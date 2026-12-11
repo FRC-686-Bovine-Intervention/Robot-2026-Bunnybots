@@ -29,8 +29,11 @@ public class Taxi extends AutoRoutine {
 
     private static final AutoQuestion<TaxiLocation> taxiLocation = new AutoQuestion<TaxiLocation>("Taxi Location") {
 		private static final Map.Entry<String, TaxiLocation> ovenTaxi = Settings.option("Oven Taxi", TaxiLocation.OVEN_TAXI);
+		private static final Map.Entry<String, TaxiLocation> ovenTaxiAlt = Settings.option("Oven Taxi Alt", TaxiLocation.OVEN_TAXI_ALT);
 		private static final Map.Entry<String, TaxiLocation> centerTaxi = Settings.option("Center Taxi", TaxiLocation.CENTER_TAXI);
+		private static final Map.Entry<String, TaxiLocation> centerTaxiAlt = Settings.option("Center Taxi Alt", TaxiLocation.CENTER_TAXI_ALT);
 		private static final Map.Entry<String, TaxiLocation> upperTaxi = Settings.option("Upper Taxi", TaxiLocation.UPPER_TAXI);
+		private static final Map.Entry<String, TaxiLocation> upperTaxiAlt = Settings.option("Upper Taxi Alt", TaxiLocation.UPPER_TAXI_ALT);
 
 		@Override
 		protected Settings<TaxiLocation> generateSettings() {
@@ -39,23 +42,26 @@ public class Taxi extends AutoRoutine {
 				startPosition == StartingPosition.OVEN_START
 			) {
 				return Settings.from(
+                    ovenTaxiAlt,
                     ovenTaxi,
-                    ovenTaxi
+					ovenTaxiAlt
 				);
 			}
 			else if (
 				startPosition == StartingPosition.CENTER_START
 			) {
 				return Settings.from(
+                    centerTaxiAlt,
                     centerTaxi,
-                    centerTaxi
+					centerTaxiAlt
 				);
 			} else if (
 				startPosition == StartingPosition.UPPER_KITCHEN
 			) {
 				return Settings.from(
+                    upperTaxiAlt,
                     upperTaxi,
-                    upperTaxi
+					upperTaxiAlt
 				);
 			} else {
 				System.out.println("Returning null at first intake");
