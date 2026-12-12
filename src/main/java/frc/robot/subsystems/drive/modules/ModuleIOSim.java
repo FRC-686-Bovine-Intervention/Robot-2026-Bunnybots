@@ -33,7 +33,7 @@ public class ModuleIOSim extends ModuleIOKraken {
 		final var driveSimState = this.driveMotor.getSimState();
 		final var azimuthMotorSimState = this.azimuthMotor.getSimState();
 		final var azimuthEncoderSimState = this.azimuthEncoder.getSimState();
-		
+
 		this.driveSim.setInputVoltage(driveSimState.getMotorVoltage());
 		this.azimuthSim.setInputVoltage(azimuthMotorSimState.getMotorVoltage());
 

@@ -55,7 +55,7 @@ public class ModuleIOKraken implements ModuleIO {
 	// Odometry Buffers
 	private final DoubleBuffer drivePositionBuffer;
 	private final DoubleBuffer azimuthPositionBuffer;
-	
+
 	// Control Requests
 	private final VoltageOut driveVoltageRequest = new VoltageOut(0);
 	private final VelocityVoltage driveVelocityRequest = new VelocityVoltage(0);
