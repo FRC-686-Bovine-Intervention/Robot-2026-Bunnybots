@@ -41,5 +41,6 @@ public class BoxSensorsIOCANDi implements BoxSensorsIO {
 		BaseStatusSignal.refreshAll(this.refreshSignals);
 
 		inputs.ejectSensor = this.s2Signal.getValue();
+		inputs.stageSensor = this.s1Signal.getValue();
 	}
 }
