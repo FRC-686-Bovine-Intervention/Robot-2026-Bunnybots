@@ -490,42 +490,6 @@ public class RobotContainer {
 
 		this.drive.translationSubsystem.setDefaultCommand(driveTranslationCommand);
 		this.drive.rotationalSubsystem.setDefaultCommand(driveRotateCommand);
-
-		final var tornadoModeCommand = new Command() {
-			{
-				this.setName("Tornado Mode");
-				this.addRequirements(drive.translationSubsystem, drive.rotationalSubsystem);
-			}
-
-			@Override
-			public void execute() {
-				boolean left = driveController.povLeft().getAsBoolean();
-				boolean right = driveController.povRight().getAsBoolean();
-				if (left && !right) {
-					drive.rotationalSubsystem.driveVelocity(-DriveConstants.maxTurnRate.in(RadiansPerSecond));
-				} else if (right && !left) {
-					drive.rotationalSubsystem.driveVelocity(+DriveConstants.maxTurnRate.in(RadiansPerSecond));
-				}
-			}
-
-			@Override
-			public void end(boolean interrupted) {
-				drive.rotationalSubsystem.stop();
-			}
-		};
-
-		final var tornadoModeTrigger = new EdgeDetector(false);
-		CommandScheduler.getInstance().getDefaultButtonLoop().bind(() -> {
-			tornadoModeTrigger.update(this.driveController.povLeft().getAsBoolean() || this.driveController.povRight().getAsBoolean());
-
-			if (tornadoModeTrigger.risingEdge() && !tornadoModeCommand.isScheduled()) {
-				CommandScheduler.getInstance().schedule(tornadoModeCommand);
-			} else if (tornadoModeTrigger.risingEdge() && tornadoModeCommand.isScheduled()) {
-				tornadoModeCommand.cancel();
-			}
-		});
-
-		
 		// this.hubZoomCamera.setDefaultCommand(this.hubZoomCamera.setPipelineIndex(0));
 		// this.leftBroadCamera.setDefaultCommand(this.leftBroadCamera.setPipelineIndex(0));
 		// this.rightBroadCamera.setDefaultCommand(this.rightBroadCamera.setPipelineIndex(0));
