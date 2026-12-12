@@ -31,88 +31,95 @@ import frc.util.loggerUtil.inputs.LoggedEncodedMotor.EncodedMotorStatusSignalCac
 import frc.util.loggerUtil.inputs.LoggedEncoder.EncoderStatusSignalCache;
 
 public class ModuleIOKraken implements ModuleIO {
+	// Hardware devices
 	protected final TalonFX driveMotor;
 	protected final TalonFX azimuthMotor;
 	protected final CANcoder azimuthEncoder;
 
-	private final TalonFXConfiguration driveConfig = new TalonFXConfiguration();
-	private final TalonFXConfiguration azimuthConfig = new TalonFXConfiguration();
-	private final CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
+	// Device configuration
+	private final TalonFXConfiguration driveMotorConfig = new TalonFXConfiguration();
+	private final TalonFXConfiguration azimuthMotorConfig = new TalonFXConfiguration();
+	private final CANcoderConfiguration azimuthEncoderConfig = new CANcoderConfiguration();
 
+	// Status Signal caches
+	private final EncodedMotorStatusSignalCache driveMotorStatusSignalCache;
+	private final EncodedMotorStatusSignalCache azimuthMotorStatusSignalCache;
+	private final EncoderStatusSignalCache azimuthEncoderStatusSignalCache;
+
+	// Quick reference arrays
 	private final BaseStatusSignal[] refreshSignals;
 	private final BaseStatusSignal[] driveMotorConnectedSignals;
 	private final BaseStatusSignal[] azimuthMotorConnectedSignals;
 	private final BaseStatusSignal[] azimuthEncoderConnectedSignals;
 
-	private final EncodedMotorStatusSignalCache driveMotorStatusSignalCache;
-	private final EncodedMotorStatusSignalCache azimuthMotorStatusSignalCache;
-	private final EncoderStatusSignalCache azimuthEncoderStatusSignalCache;
-
+	// Odometry Buffers
 	private final DoubleBuffer drivePositionBuffer;
 	private final DoubleBuffer azimuthPositionBuffer;
-
-	private final VoltageOut driveVolts = new VoltageOut(0);
-	private final VelocityVoltage driveVelocity = new VelocityVoltage(0);
+	
+	// Control Requests
+	private final VoltageOut driveVoltageRequest = new VoltageOut(0);
+	private final VelocityVoltage driveVelocityRequest = new VelocityVoltage(0);
 	private final NeutralOut driveNeutralOutRequest = new NeutralOut();
 	private final CoastOut driveCoastOutRequest = new CoastOut();
 	private final StaticBrake driveStaticBrakeRequest = new StaticBrake();
 
-	private final VoltageOut azimuthVolts = new VoltageOut(0);
+	private final VoltageOut azimuthVoltageRequest = new VoltageOut(0);
 	// private final MotionMagicVoltage azimuthPosition = new MotionMagicVoltage(0);
-	private final PositionVoltage azimuthPosition = new PositionVoltage(0);
+	private final PositionVoltage azimuthPositionRequest = new PositionVoltage(0);
 	private final NeutralOut azimuthNeutralOutRequest = new NeutralOut();
 	private final CoastOut azimuthCoastOutRequest = new CoastOut();
 	private final StaticBrake azimuthStaticBrakeRequest = new StaticBrake();
 
 	public ModuleIOKraken(ModuleConstants config) {
+		// Construct hardware devices
 		this.driveMotor = config.driveMotorID.talonFX();
 		this.azimuthMotor = config.azimuthMotorID.talonFX();
 		this.azimuthEncoder = config.azimuthEncoderID.get().cancoder();
 
-		this.driveConfig.MotorOutput
+		// Configure drive motor
+		this.driveMotorConfig.MotorOutput
 			.withInverted(config.driveInverted)
 			.withNeutralMode(NeutralModeValue.Brake)
 		;
-
-		this.driveConfig.ClosedLoopRamps
+		this.driveMotorConfig.ClosedLoopRamps
 			.withVoltageClosedLoopRampPeriod(Seconds.of(0.075))
 		;
 
-		this.driveConfig.CurrentLimits
+		this.driveMotorConfig.CurrentLimits
 			.withSupplyCurrentLimitEnable(true)
 		;
 
-
-
-		this.azimuthConfig.MotorOutput
+		// Configure azimuth motor
+		this.azimuthMotorConfig.MotorOutput
 			.withInverted(InvertedValue.CounterClockwise_Positive)
 			.withNeutralMode(NeutralModeValue.Brake)
 		;
-
-		this.azimuthConfig.CurrentLimits
+		this.azimuthMotorConfig.CurrentLimits
 			.withSupplyCurrentLimitEnable(true)
 		;
-
-		this.azimuthConfig.Feedback
+		this.azimuthMotorConfig.Feedback
 			.withRemoteCANcoder(this.azimuthEncoder)
 			.withRotorToSensorRatio(DriveConstants.azimuthMotorToCarriageRatio.then(DriveConstants.azimuthEncoderToCarriageRatio.inverse()).reductionUnsigned())
 			.withSensorToMechanismRatio(DriveConstants.azimuthEncoderToCarriageRatio.reductionUnsigned())
 		;
-		this.azimuthConfig.ClosedLoopGeneral
+		this.azimuthMotorConfig.ClosedLoopGeneral
 			.withContinuousWrap(true)
 		;
 
-		// this.azimuthEncoder.getConfigurator().refresh(this.encoderConfig.MagnetSensor);
-
-		this.encoderConfig.MagnetSensor
+		// Configure azimuth encoder
+		this.azimuthEncoderConfig.MagnetSensor
 			.withSensorDirection(SensorDirectionValue.CounterClockwise_Positive)
 			.withMagnetOffset(config.encoderZeroOffset)
 		;
+		this.azimuthEncoder.getConfigurator().apply(this.azimuthEncoderConfig);
 
 
+		// Construct status signal caches
 		this.driveMotorStatusSignalCache = EncodedMotorStatusSignalCache.from(this.driveMotor);
 		this.azimuthMotorStatusSignalCache = EncodedMotorStatusSignalCache.from(this.azimuthMotor);
 		this.azimuthEncoderStatusSignalCache = EncoderStatusSignalCache.from(this.azimuthEncoder);
+
+		// Construct quick reference arrays
 		this.refreshSignals = new BaseStatusSignal[] {
 			this.driveMotorStatusSignalCache.encoder().position(),
 			this.driveMotorStatusSignalCache.encoder().velocity(),
@@ -121,13 +128,13 @@ public class ModuleIOKraken implements ModuleIO {
 			this.driveMotorStatusSignalCache.motor().supplyCurrent(),
 			this.driveMotorStatusSignalCache.motor().torqueCurrent(),
 			this.driveMotorStatusSignalCache.motor().deviceTemperature(),
-			this.driveMotorStatusSignalCache.encoder().position(),
-			this.driveMotorStatusSignalCache.encoder().velocity(),
-			this.driveMotorStatusSignalCache.motor().appliedVoltage(),
-			this.driveMotorStatusSignalCache.motor().statorCurrent(),
-			this.driveMotorStatusSignalCache.motor().supplyCurrent(),
-			this.driveMotorStatusSignalCache.motor().torqueCurrent(),
-			this.driveMotorStatusSignalCache.motor().deviceTemperature(),
+			this.azimuthMotorStatusSignalCache.encoder().position(),
+			this.azimuthMotorStatusSignalCache.encoder().velocity(),
+			this.azimuthMotorStatusSignalCache.motor().appliedVoltage(),
+			this.azimuthMotorStatusSignalCache.motor().statorCurrent(),
+			this.azimuthMotorStatusSignalCache.motor().supplyCurrent(),
+			this.azimuthMotorStatusSignalCache.motor().torqueCurrent(),
+			this.azimuthMotorStatusSignalCache.motor().deviceTemperature(),
 			this.azimuthEncoderStatusSignalCache.position(),
 			this.azimuthEncoderStatusSignalCache.velocity(),
 		};
@@ -154,6 +161,7 @@ public class ModuleIOKraken implements ModuleIO {
 			this.azimuthEncoderStatusSignalCache.velocity(),
 		};
 
+		// Set update frequency
 		BaseStatusSignal.setUpdateFrequencyForAll(RobotConstants.rioUpdateFrequency, this.driveMotorStatusSignalCache.encoder().getStatusSignals());
 		BaseStatusSignal.setUpdateFrequencyForAll(RobotConstants.rioUpdateFrequency.div(2), this.driveMotorStatusSignalCache.motor().getStatusSignals());
 		BaseStatusSignal.setUpdateFrequencyForAll(RobotConstants.rioUpdateFrequency, this.azimuthMotorStatusSignalCache.encoder().getStatusSignals());
@@ -166,6 +174,7 @@ public class ModuleIOKraken implements ModuleIO {
 		this.azimuthMotor.optimizeBusUtilization();
 		this.azimuthEncoder.optimizeBusUtilization();
 
+		// Construct odometry buffers
 		this.drivePositionBuffer = OdometryThread.getInstance().registerPhoenixDoubleSignal(this.driveMotorStatusSignalCache.encoder().position(), Units::rotationsToRadians);
 		this.azimuthPositionBuffer = OdometryThread.getInstance().registerPhoenixDoubleSignal(this.azimuthEncoderStatusSignalCache.position(), Units::rotationsToRadians);
 	}
@@ -173,9 +182,11 @@ public class ModuleIOKraken implements ModuleIO {
 	@Override
 	public void updateInputs(ModuleIOInputs inputs) {
 		BaseStatusSignal.refreshAll(this.refreshSignals);
+
 		inputs.driveMotorConnected = BaseStatusSignal.isAllGood(this.driveMotorConnectedSignals);
 		inputs.azimuthMotorConnected = BaseStatusSignal.isAllGood(this.azimuthMotorConnectedSignals);
 		inputs.azimuthEncoderConnected = BaseStatusSignal.isAllGood(this.azimuthEncoderConnectedSignals);
+
 		inputs.driveMotor.updateFrom(this.driveMotorStatusSignalCache);
 		inputs.azimuthMotor.updateFrom(this.azimuthMotorStatusSignalCache);
 		inputs.azimuthEncoder.updateFrom(this.azimuthEncoderStatusSignalCache);
@@ -189,12 +200,14 @@ public class ModuleIOKraken implements ModuleIO {
 
 	@Override
 	public void setDriveVolts(double volts) {
-		this.driveMotor.setControl(this.driveVolts.withOutput(volts));
+		this.driveMotor.setControl(this.driveVoltageRequest
+			.withOutput(volts)
+		);
 	}
 
 	@Override
 	public void setDriveVelocityRadPerSec(double velocityRadPerSec, double accelerationRadPerSecSqr, double feedforwardVolts, boolean overrideWithBrakeMode) {
-		this.driveMotor.setControl(this.driveVelocity
+		this.driveMotor.setControl(this.driveVelocityRequest
 			.withVelocity(Units.radiansToRotations(velocityRadPerSec))
 			.withAcceleration(Units.radiansToRotations(accelerationRadPerSecSqr))
 			.withFeedForward(feedforwardVolts)
@@ -204,12 +217,12 @@ public class ModuleIOKraken implements ModuleIO {
 
 	@Override
 	public void setAzimuthVolts(double volts) {
-		this.azimuthMotor.setControl(this.azimuthVolts.withOutput(volts));
+		this.azimuthMotor.setControl(this.azimuthVoltageRequest.withOutput(volts));
 	}
 
 	@Override
 	public void setAzimuthAngleRads(double angleRads, double feedforwardVolts) {
-		this.azimuthMotor.setControl(this.azimuthPosition
+		this.azimuthMotor.setControl(this.azimuthPositionRequest
 			.withPosition(Units.radiansToRotations(angleRads))
 			.withFeedForward(feedforwardVolts)
 		);
@@ -227,22 +240,21 @@ public class ModuleIOKraken implements ModuleIO {
 
 	@Override
 	public void configAzimuthPID(PIDGains pidGains) {
-		pidGains.update(this.azimuthConfig.Slot0);
+		pidGains.update(this.azimuthMotorConfig.Slot0);
 	}
 
 	@Override
 	public void configDrivePID(PIDGains pidGains) {
-		pidGains.update(this.driveConfig.Slot0);
+		pidGains.update(this.driveMotorConfig.Slot0);
 	}
 
 	@Override
 	public void configSendDrive() {
-		this.driveMotor.getConfigurator().apply(this.driveConfig);
+		this.driveMotor.getConfigurator().apply(this.driveMotorConfig);
 	}
 
 	@Override
 	public void configSendAzimuth() {
-		this.azimuthMotor.getConfigurator().apply(this.azimuthConfig);
-		this.azimuthEncoder.getConfigurator().apply(this.encoderConfig);
+		this.azimuthMotor.getConfigurator().apply(this.azimuthMotorConfig);
 	}
 }
