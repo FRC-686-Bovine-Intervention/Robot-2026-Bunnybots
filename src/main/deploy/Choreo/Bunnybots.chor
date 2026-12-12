@@ -1,0 +1,555 @@
+{
+ "name":"Bunnybots",
+ "version":2,
+ "type":"Swerve",
+ "variables":{
+  "expressions":{
+   "CarrotDiameter":{
+    "dimension":"Length",
+    "var":{
+     "exp":"6 in",
+     "val":0.15239999999999998
+    }
+   },
+   "CarrotFiveCenterY":{
+    "dimension":"Length",
+    "var":{
+     "exp":"PrestagedCarrotsLowerY + CarrotDiameter / 2",
+     "val":1.9812
+    }
+   },
+   "CarrotFourCenterY":{
+    "dimension":"Length",
+    "var":{
+     "exp":"CarrotFourLowerY + CarrotLength / 2",
+     "val":3.048
+    }
+   },
+   "CarrotFourLowerY":{
+    "dimension":"Length",
+    "var":{
+     "exp":"111 in",
+     "val":2.8194
+    }
+   },
+   "CarrotLength":{
+    "dimension":"Length",
+    "var":{
+     "exp":"18 in",
+     "val":0.4572
+    }
+   },
+   "CarrotOneCenterY":{
+    "dimension":"Length",
+    "var":{
+     "exp":"FieldWidth - CarrotFiveCenterY",
+     "val":6.248399999999999
+    }
+   },
+   "CarrotThreeCenterY":{
+    "dimension":"Length",
+    "var":{
+     "exp":"FieldWidth / 2",
+     "val":4.1148
+    }
+   },
+   "CarrotTwoCenterY":{
+    "dimension":"Length",
+    "var":{
+     "exp":"FieldWidth - CarrotFourCenterY",
+     "val":5.1815999999999995
+    }
+   },
+   "CenterToBumper":{
+    "dimension":"Length",
+    "var":{
+     "exp":"18.625 in",
+     "val":0.473075
+    }
+   },
+   "FieldLength":{
+    "dimension":"Length",
+    "var":{
+     "exp":"54 ft",
+     "val":16.4592
+    }
+   },
+   "FieldWidth":{
+    "dimension":"Length",
+    "var":{
+     "exp":"27 ft",
+     "val":8.2296
+    }
+   },
+   "InnerKitchenLineLength":{
+    "dimension":"Length",
+    "var":{
+     "exp":"FieldWidth - KitchenLowerY - OuterKitchenExtensionWidth",
+     "val":4.444212599999999
+    }
+   },
+   "InnerKitchenLineToWall":{
+    "dimension":"Length",
+    "var":{
+     "exp":"75.5 in",
+     "val":1.9177
+    }
+   },
+   "KitchenLowerY":{
+    "dimension":"Length",
+    "var":{
+     "exp":"106.031 in",
+     "val":2.6931874
+    }
+   },
+   "OuterKitchenExtensionLength":{
+    "dimension":"Length",
+    "var":{
+     "exp":"125 in",
+     "val":3.175
+    }
+   },
+   "OuterKitchenExtensionWidth":{
+    "dimension":"Length",
+    "var":{
+     "exp":"43 in",
+     "val":1.0922
+    }
+   },
+   "OvenLength":{
+    "dimension":"Length",
+    "var":{
+     "exp":"92.25 in",
+     "val":2.34315
+    }
+   },
+   "OvenToWall":{
+    "dimension":"Length",
+    "var":{
+     "exp":"3 in",
+     "val":0.07619999999999999
+    }
+   },
+   "OvenWidth":{
+    "dimension":"Length",
+    "var":{
+     "exp":"30 in",
+     "val":0.762
+    }
+   },
+   "PrestagedCarrotsLineLength":{
+    "dimension":"Length",
+    "var":{
+     "exp":"FieldWidth - PrestagedCarrotsLowerY * 2",
+     "val":4.419599999999999
+    }
+   },
+   "PrestagedCarrotsLowerY":{
+    "dimension":"Length",
+    "var":{
+     "exp":"75 in",
+     "val":1.905
+    }
+   },
+   "PrestagedCarrotsToCenterLine":{
+    "dimension":"Length",
+    "var":{
+     "exp":"84 in",
+     "val":2.1336
+    }
+   },
+   "PrestagedCarrotsX":{
+    "dimension":"Length",
+    "var":{
+     "exp":"FieldLength / 2 - PrestagedCarrotsToCenterLine",
+     "val":6.096
+    }
+   },
+   "ShelfThickness":{
+    "dimension":"Length",
+    "var":{
+     "exp":"7 in",
+     "val":0.1778
+    }
+   },
+   "ShelfToWall":{
+    "dimension":"Length",
+    "var":{
+     "exp":"12 in",
+     "val":0.30479999999999996
+    }
+   },
+   "ShelfWidth":{
+    "dimension":"Length",
+    "var":{
+     "exp":"97 in",
+     "val":2.4638
+    }
+   },
+   "TapeWidth":{
+    "dimension":"Length",
+    "var":{
+     "exp":"2 in",
+     "val":0.0508
+    }
+   }
+  },
+  "poses":{
+   "CarrotFivePose":{
+    "x":{
+     "exp":"PrestagedCarrotsX",
+     "val":6.096
+    },
+    "y":{
+     "exp":"CarrotFiveCenterY",
+     "val":1.9812
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "CarrotFourPose":{
+    "x":{
+     "exp":"PrestagedCarrotsX",
+     "val":6.096
+    },
+    "y":{
+     "exp":"CarrotFourCenterY",
+     "val":3.048
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "CarrotOnePose":{
+    "x":{
+     "exp":"PrestagedCarrotsX",
+     "val":6.096
+    },
+    "y":{
+     "exp":"CarrotOneCenterY",
+     "val":6.248399999999999
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "CarrotThreePose":{
+    "x":{
+     "exp":"PrestagedCarrotsX",
+     "val":6.096
+    },
+    "y":{
+     "exp":"CarrotThreeCenterY",
+     "val":4.1148
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "CarrotTwoPose":{
+    "x":{
+     "exp":"PrestagedCarrotsX",
+     "val":6.096
+    },
+    "y":{
+     "exp":"CarrotTwoCenterY",
+     "val":5.1815999999999995
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "CenterKitchenLineStartingPose":{
+    "x":{
+     "exp":"CenterToBumper + InnerKitchenLineToWall",
+     "val":2.390775
+    },
+    "y":{
+     "exp":"InnerKitchenLineLength / 2 + KitchenLowerY",
+     "val":4.915293699999999
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "OvenKitchenLineAvoid":{
+    "x":{
+     "exp":"OvenLength + CenterToBumper + 3 in",
+     "val":2.892425
+    },
+    "y":{
+     "exp":"KitchenLowerY + CenterToBumper + 3 in",
+     "val":3.2424624000000004
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "OvenKitchenLineStartingPose":{
+    "x":{
+     "exp":"CenterToBumper + InnerKitchenLineToWall",
+     "val":2.390775
+    },
+    "y":{
+     "exp":"KitchenLowerY + CenterToBumper",
+     "val":3.1662624000000004
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "OvenLeaveAway":{
+    "x":{
+     "exp":"20 ft",
+     "val":6.096
+    },
+    "y":{
+     "exp":"CenterToBumper",
+     "val":0.473075
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "OvenScoringLeavePose":{
+    "x":{
+     "exp":"InnerKitchenLineToWall + TapeWidth + CenterToBumper",
+     "val":2.441575
+    },
+    "y":{
+     "exp":"KitchenLowerY + CenterToBumper",
+     "val":3.1662624000000004
+    },
+    "heading":{
+     "exp":"-90 deg",
+     "val":-1.5707963267948966
+    }
+   },
+   "OvenScoringPose":{
+    "x":{
+     "exp":"OvenToWall + OvenWidth / 2",
+     "val":0.4572
+    },
+    "y":{
+     "exp":"KitchenLowerY + CenterToBumper",
+     "val":3.1662624000000004
+    },
+    "heading":{
+     "exp":"-90 deg",
+     "val":-1.5707963267948966
+    }
+   },
+   "OvenStartToScoreMidpoint":{
+    "x":{
+     "exp":"0.5 * (OvenKitchenLineStartingPose.x - OvenScoringPose.x) + OvenScoringPose.x",
+     "val":1.4239875
+    },
+    "y":{
+     "exp":"OvenScoringPose.y + 12 in",
+     "val":3.4710624
+    },
+    "heading":{
+     "exp":"225 deg",
+     "val":3.9269908169872414
+    }
+   },
+   "ShelfScoringLeavePose":{
+    "x":{
+     "exp":"OuterKitchenExtensionLength + TapeWidth + CenterToBumper",
+     "val":3.698875
+    },
+    "y":{
+     "exp":"FieldWidth - ShelfThickness - CenterToBumper",
+     "val":7.578725
+    },
+    "heading":{
+     "exp":"90 deg",
+     "val":1.5707963267948966
+    }
+   },
+   "ShelfScoringPoseP1":{
+    "x":{
+     "exp":"ShelfScoringPoseP3.x - 36 in",
+     "val":0.6223
+    },
+    "y":{
+     "exp":"ShelfScoringPoseP3.y",
+     "val":7.578725
+    },
+    "heading":{
+     "exp":"90 deg",
+     "val":1.5707963267948966
+    }
+   },
+   "ShelfScoringPoseP2":{
+    "x":{
+     "exp":"ShelfScoringPoseP3.x - 18 in",
+     "val":1.0795
+    },
+    "y":{
+     "exp":"ShelfScoringPoseP3.y",
+     "val":7.578725
+    },
+    "heading":{
+     "exp":"90 deg",
+     "val":1.5707963267948966
+    }
+   },
+   "ShelfScoringPoseP3":{
+    "x":{
+     "exp":"ShelfToWall + ShelfWidth / 2",
+     "val":1.5367
+    },
+    "y":{
+     "exp":"FieldWidth - ShelfThickness - CenterToBumper",
+     "val":7.578725
+    },
+    "heading":{
+     "exp":"90 deg",
+     "val":1.5707963267948966
+    }
+   },
+   "ShelfScoringPoseP4":{
+    "x":{
+     "exp":"ShelfScoringPoseP3.x + 18 in",
+     "val":1.9939
+    },
+    "y":{
+     "exp":"ShelfScoringPoseP3.y",
+     "val":7.578725
+    },
+    "heading":{
+     "exp":"90 deg",
+     "val":1.5707963267948966
+    }
+   },
+   "ShelfScoringPoseP5":{
+    "x":{
+     "exp":"ShelfScoringPoseP3.x + 36 in",
+     "val":2.4511
+    },
+    "y":{
+     "exp":"ShelfScoringPoseP3.y",
+     "val":7.578725
+    },
+    "heading":{
+     "exp":"90 deg",
+     "val":1.5707963267948966
+    }
+   },
+   "UpperCenterLeavePoseAlt":{
+    "x":{
+     "exp":"OuterKitchenExtensionLength + CenterToBumper",
+     "val":3.648075
+    },
+    "y":{
+     "exp":"FieldWidth - CenterToBumper",
+     "val":7.756525
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   },
+   "UpperKitchenLineStartingPose":{
+    "x":{
+     "exp":"CenterToBumper + InnerKitchenLineToWall",
+     "val":2.390775
+    },
+    "y":{
+     "exp":"KitchenLowerY + InnerKitchenLineLength - CenterToBumper",
+     "val":6.664325
+    },
+    "heading":{
+     "exp":"180 deg",
+     "val":3.141592653589793
+    }
+   }
+  }
+ },
+ "config":{
+  "frontLeft":{
+   "x":{
+    "exp":"11 in",
+    "val":0.2794
+   },
+   "y":{
+    "exp":"11 in",
+    "val":0.2794
+   }
+  },
+  "backLeft":{
+   "x":{
+    "exp":"-11 in",
+    "val":-0.2794
+   },
+   "y":{
+    "exp":"11 in",
+    "val":0.2794
+   }
+  },
+  "mass":{
+   "exp":"150 lbs",
+   "val":68.0388555
+  },
+  "inertia":{
+   "exp":"6 kg m ^ 2",
+   "val":6.0
+  },
+  "gearing":{
+   "exp":"6.5",
+   "val":6.5
+  },
+  "radius":{
+   "exp":"2 in",
+   "val":0.0508
+  },
+  "vmax":{
+   "exp":"6000 RPM",
+   "val":628.3185307179587
+  },
+  "tmax":{
+   "exp":"1.2 N * m",
+   "val":1.2
+  },
+  "cof":{
+   "exp":"1.5",
+   "val":1.5
+  },
+  "bumper":{
+   "front":{
+    "exp":"18.625 in",
+    "val":0.473075
+   },
+   "side":{
+    "exp":"18.625 in",
+    "val":0.473075
+   },
+   "back":{
+    "exp":"18.625 in",
+    "val":0.473075
+   }
+  },
+  "differentialTrackWidth":{
+   "exp":"22 in",
+   "val":0.5588
+  }
+ },
+ "generationFeatures":[],
+ "codegen":{
+  "root":null,
+  "genVars":true,
+  "genTrajData":true,
+  "useChoreoLib":true
+ }
+}
