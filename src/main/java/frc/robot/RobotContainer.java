@@ -17,7 +17,6 @@ import java.util.function.Supplier;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Angle;
@@ -34,9 +33,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.auto.AutoManager;
 import frc.robot.auto.AutoSelector;
-import frc.robot.constants.FieldConstants;
+import frc.robot.auto.routines.Taxi;
 import frc.robot.constants.RobotConstants;
-import frc.robot.subsystems.box.Box;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.subsystems.drive.commands.WheelRadiusCalibration;
@@ -48,14 +46,6 @@ import frc.robot.subsystems.drive.modules.ModuleIOSim;
 import frc.robot.subsystems.drive.odometry.OdometryTimestampIO;
 import frc.robot.subsystems.drive.odometry.OdometryTimestampIOOdometryThread;
 import frc.robot.subsystems.drive.odometry.OdometryTimestampIOSim;
-import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.rollers.IntakeRollers;
-import frc.robot.subsystems.intake.rollers.IntakeRollersIO;
-import frc.robot.subsystems.intake.rollers.IntakeRollersIOTalonFX;
-import frc.robot.subsystems.intake.slam.IntakeSlam;
-import frc.robot.subsystems.intake.slam.IntakeSlamIO;
-import frc.robot.subsystems.intake.slam.IntakeSlamIOSim;
-import frc.robot.subsystems.intake.slam.IntakeSlamIOTalonFX;
 import frc.robot.subsystems.vision.apriltag.ApriltagVision;
 import frc.robot.subsystems.vision.object.ObjectVision;
 import frc.util.EdgeDetector;
@@ -71,8 +61,6 @@ import frc.util.robotStructure.Mechanism3d;
 public class RobotContainer {
 	// Subsystems
 	public final Drive drive;
-	public final Intake intake;
-	public final Box box;
 
 	// Vision
 	public final ApriltagVision apriltagVision;
@@ -111,10 +99,6 @@ public class RobotContainer {
 						.map(ModuleIOFalcon550::new)
 						.toArray(ModuleIO[]::new)
 				);
-				this.intake = new Intake(
-					new IntakeRollers(new IntakeRollersIOTalonFX()), 
-					new IntakeSlam(new IntakeSlamIOTalonFX())
-				);
 			}
 			case SIM -> {
 				this.drive = new Drive(
@@ -123,10 +107,6 @@ public class RobotContainer {
 					Arrays.stream(DriveConstants.moduleConstants)
 						.map(ModuleIOSim::new)
 						.toArray(ModuleIO[]::new)
-				);
-				this.intake = new Intake(
-					new IntakeRollers(new IntakeRollersIOTalonFX()), 
-					new IntakeSlam(new IntakeSlamIOSim())
 				);
 			}
 			default -> {
@@ -137,10 +117,6 @@ public class RobotContainer {
 					new ModuleIO(){},
 					new ModuleIO(){},
 					new ModuleIO(){}
-				);
-				this.intake = new Intake(
-					new IntakeRollers(null), 
-					new IntakeSlam(null)
 				);
 			}
 		}
@@ -180,6 +156,7 @@ public class RobotContainer {
 		// autoSelector.addRoutine(new DoubleSwipe(this));
 		// autoSelector.addRoutine(new ResetPosition());
 		// autoSelector.addRoutine(new Preloads(this));
+		autoSelector.addDefaultRoutine(new Taxi(this));
 
 		this.autoManager = new AutoManager(autoSelector);
 
@@ -510,17 +487,6 @@ public class RobotContainer {
 			}
 		};
 
-		this.driveController.y().onTrue(intake.retract());
-		this.driveController.a().whileTrue(intake.intake());
-
-		// this.hubZoomCamera.setDefaultCommand(this.hubZoomCamera.setPipelineIndex(0));
-		// this.leftBroadCamera.setDefaultCommand(this.leftBroadCamera.setPipelineIndex(0));
-		// this.rightBroadCamera.setDefaultCommand(this.rightBroadCamera.setPipelineIndex(0));
-		// this.backBroadCamera.setDefaultCommand(this.backBroadCamera.setPipelineIndex(0));
-		// this.intakeCamera.setDefaultCommand(this.intakeCamera.setPipelineIndex(0));
-
-		this.box.setDefaultCommand(box.idle());
-		this.driveController.leftBumper().whileTrue(box.eject());
 
 		// Bind automations
 		// this.automationsLoop.bind(new BumpMitigation(this.drive));
@@ -531,8 +497,8 @@ public class RobotContainer {
 		// this.automationsLoop.bind(new AutoDriveAim(this.drive, this.shooter, intakeRollersIntakeCommand));
 
 		// Setup position reset command
-		this.driveController.leftStickButton().and(this.driveController.rightStickButton()).onTrue(Commands.runOnce(() -> RobotState.getInstance().resetPose(FieldConstants.hubIntakeFrontRobotPose.getOurs())).ignoringDisable(true));
-		this.driveController.rightStickButton().onTrue(Commands.runOnce(() -> RobotState.getInstance().resetPose(new Pose2d(FieldConstants.hubIntakeFrontRobotPose.getOurs().getTranslation(), RobotState.getInstance().getEstimatedGlobalPose().getRotation()))).ignoringDisable(true));
+		// this.driveController.leftStickButton().and(this.driveController.rightStickButton()).onTrue(Commands.runOnce(() -> RobotState.getInstance().resetPose(FieldConstants.hubIntakeFrontRobotPose.getOurs())).ignoringDisable(true));
+		// this.driveController.rightStickButton().onTrue(Commands.runOnce(() -> RobotState.getInstance().resetPose(new Pose2d(FieldConstants.hubIntakeFrontRobotPose.getOurs().getTranslation(), RobotState.getInstance().getEstimatedGlobalPose().getRotation()))).ignoringDisable(true));
 		/*
 		 * (A)
 		 *  | Press: Deploy intake (if not deployed) and roll in

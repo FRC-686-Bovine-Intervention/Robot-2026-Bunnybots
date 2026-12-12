@@ -52,12 +52,8 @@ public final class AutoConstants {
 	}
 
 	public enum TaxiLocation {
-		OVEN_TAXI("OvenTaxi"),
-		OVEN_TAXI_ALT("OvenTaxiAlt"),
-		CENTER_TAXI("CenterTaxi"),
-		CENTER_TAXI_ALT("CenterTaxiAlt"),
-		UPPER_TAXI("UpperTaxi"),
-		UPPER_TAXI_ALT("UpperTaxiAlt");
+		TAXI("Taxi"),
+		TAXI_ALT("TaxiAlt");
 
 		public final String alias;
 
