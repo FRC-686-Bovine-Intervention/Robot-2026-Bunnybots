@@ -36,9 +36,9 @@ public class GyroIOPigeon2 implements GyroIO {
 	public GyroIOPigeon2() {
 		var config = new Pigeon2Configuration();
 		config.MountPose
-			.withMountPoseYaw(Degrees.of(-179.59326171875))
-			.withMountPosePitch(Degrees.of(-0.29825273156166077))
-			.withMountPoseRoll(Degrees.of(-0.2136882245540619))
+			.withMountPoseYaw(Degrees.of(-90.15314483642578))
+			.withMountPosePitch(Degrees.of(-0.11097421497106552))
+			.withMountPoseRoll(Degrees.of(0.1227304651069641))
 		;
 		this.pigeon.getConfigurator().apply(config);
 
